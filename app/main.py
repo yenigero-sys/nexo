@@ -623,13 +623,19 @@ def create_app(
     @app.websocket("/ws")
     async def websocket_endpoint(websocket: WebSocket):
         origin = websocket.headers.get("origin")
-        host = websocket.headers.get("host")
-        if origin and host:
+        # Detrás de un proxy inverso (Render, etc.) el Origin público puede no
+        # coincidir con el Host interno; se acepta también X-Forwarded-Host.
+        allowed_hosts = set()
+        for header in ("host", "x-forwarded-host"):
+            value = websocket.headers.get(header)
+            if value:
+                allowed_hosts.add(value.split(",")[0].strip().lower())
+        if origin and allowed_hosts:
             try:
-                origin_host = urlparse(origin).netloc
+                origin_host = urlparse(origin).netloc.lower()
             except ValueError:
                 origin_host = ""
-            if origin_host.lower() != host.lower():
+            if origin_host not in allowed_hosts:
                 await websocket.close(code=4403)
                 return
 

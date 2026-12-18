@@ -1,0 +1,36 @@
+# Blueprint de Render para Nexo (https://render.com/docs/blueprint-spec).
+#
+# Plan gratuito: el servicio se duerme tras 15 min sin tráfico y el sistema de
+# archivos es efímero, así que la base SQLite se reinicia (vuelve a los datos
+# demo) en cada despliegue, reinicio o despertar.
+#
+# Para conservar mensajes y citas entre reinicios:
+#   1. Cambia `plan: free` por `plan: starter` (o superior).
+#   2. Descomenta el bloque `disk` (disco persistente de 1 GB).
+#   3. Descomenta `NEXO_DB_PATH` y apúntalo a `/var/data/nexo.db`.
+services:
+  - type: web
+    name: nexo
+    runtime: python
+    region: oregon
+    plan: free
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    # disk:
+    #   name: nexo-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"
+      - key: NEXO_COOKIE_SECURE
+        value: "1"
+      - key: NEXO_SEED_DEMO
+        value: "1"
+      - key: NEXO_REMINDER_POLL
+        value: "5"
+      # - key: NEXO_DB_PATH
+      #   value: /var/data/nexo.db

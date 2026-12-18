@@ -57,6 +57,34 @@ Abrir <http://127.0.0.1:8010>. La base y los datos demo se crean solos en
 
 El botón **Probar demo** de la pantalla de acceso entra directamente como Ana.
 
+## Despliegue en Render
+
+El repositorio incluye `render.yaml` (Blueprint) listo para Render:
+
+- Runtime Python, plan `free`, región `oregon`, rama `main`.
+- Build: `pip install -r requirements.txt`.
+- Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+- Health check: `/api/health`.
+- `NEXO_COOKIE_SECURE=1` (la cookie de sesión solo viaja por HTTPS) y
+  `NEXO_SEED_DEMO=1` (datos demo en una base vacía).
+
+Para desplegarlo desde el panel de Render: **New → Blueprint**, conecta el
+repositorio `yenigero-sys/nexo` y pulsa **Apply**. Cada push a `main` vuelve a
+desplegar automáticamente.
+
+**Limitaciones del plan gratuito:**
+
+- El servicio se duerme tras unos 15 minutos sin tráfico; la primera visita
+  después tarda aproximadamente medio minuto en despertarlo.
+- El sistema de archivos es efímero: la base SQLite se recrea con los datos demo
+  en cada despliegue, reinicio o despertar, así que los mensajes, cuentas y citas
+  nuevos no se conservan.
+- Para conservar los datos entre reinicios hay que usar un plan de pago
+  (`plan: starter`), añadir un disco persistente montado en `/var/data` y definir
+  `NEXO_DB_PATH=/var/data/nexo.db` (hay líneas comentadas en `render.yaml`).
+- Debe ejecutarse un solo worker: la presencia y las conexiones WebSocket viven
+  en la memoria del proceso.
+
 ## Configuración (variables de entorno)
 
 | Variable | Por defecto | Descripción |

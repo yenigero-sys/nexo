@@ -69,6 +69,23 @@ with httpx.Client(base_url=BASE, timeout=10) as c:
     except Exception as exc:
         check("WS con Origin ajeno rechazado (403)", "403" in str(exc) or "rejected" in str(exc).lower(), repr(exc))
 
+    # Simula un proxy inverso (Render): Host interno + X-Forwarded-Host público.
+    public_host = "nexo.onrender.com"
+    try:
+        with connect(
+            WS,
+            additional_headers={
+                "Cookie": ana_cookie,
+                "Origin": f"https://{public_host}",
+                "X-Forwarded-Host": public_host,
+            },
+            open_timeout=5,
+        ) as proxy_ws:
+            ready_proxy = json.loads(proxy_ws.recv(timeout=5))
+        check("WS detrás de proxy acepta el Origin del host reenviado", ready_proxy.get("type") == "ready", ready_proxy)
+    except Exception as exc:
+        check("WS detrás de proxy acepta el Origin del host reenviado", False, repr(exc))
+
     headers_ana = {"Cookie": ana_cookie, "Origin": BASE}
     headers_luis = {"Cookie": luis_cookie, "Origin": BASE}
     with connect(WS, additional_headers=headers_ana, open_timeout=5) as wa, connect(WS, additional_headers=headers_luis, open_timeout=5) as wl:
