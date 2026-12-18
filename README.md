@@ -6,6 +6,11 @@ por **WebSocket** que aparece como aviso interno (toast), en la campana y en el
 panel de notificaciones; si el usuario lo autoriza y la pestaña está en segundo
 plano, también como **notificación del navegador**.
 
+**Demo en vivo (Render):** <https://nexo-pkxq.onrender.com> — plan gratuito; si
+la app estuvo ~15 minutos sin uso, la primera visita tarda medio minuto en
+despertar el servicio y la base vuelve a los datos demo (ver
+[Despliegue en Render](#despliegue-en-render)).
+
 - **Backend:** FastAPI + WebSockets (`/ws`) + SQLite (biblioteca estándar).
 - **Frontend:** HTML + CSS + JavaScript sin frameworks ni paso de build
   (`app/static/`), WebSocket nativo del navegador.
@@ -68,9 +73,13 @@ El repositorio incluye `render.yaml` (Blueprint) listo para Render:
 - `NEXO_COOKIE_SECURE=1` (la cookie de sesión solo viaja por HTTPS) y
   `NEXO_SEED_DEMO=1` (datos demo en una base vacía).
 
-Para desplegarlo desde el panel de Render: **New → Blueprint**, conecta el
-repositorio `yenigero-sys/nexo` y pulsa **Apply**. Cada push a `main` vuelve a
-desplegar automáticamente.
+Servicio ya desplegado: <https://nexo-pkxq.onrender.com> (panel:
+<https://dashboard.render.com/web/srv-dci8b5favr4c739dddhg>). Cada push a `main`
+vuelve a desplegar automáticamente.
+
+Para recrearlo desde cero en otra cuenta: **New → Blueprint**, conecta el
+repositorio `yenigero-sys/nexo` y pulsa **Apply** (o crea el servicio web con
+las mismas opciones de `render.yaml`).
 
 **Limitaciones del plan gratuito:**
 
@@ -145,6 +154,14 @@ $env:NEXO_DB_PATH='data/e2e.db'; $env:NEXO_REMINDER_POLL='1'
 # Terminal B:
 .\.venv\Scripts\python.exe tests\ws_smoke.py      # 18 comprobaciones WS/API
 .\.venv\Scripts\python.exe tests\e2e_ui.py        # 78 comprobaciones con Chrome real
+```
+
+Comprobación de solo lectura contra el despliegue público (no escribe mensajes
+ni citas; usa los datos demo, así que la base debe estar recién reiniciada):
+
+```powershell
+$env:NEXO_URL='https://nexo-pkxq.onrender.com'
+.\.venv\Scripts\python.exe tests\render_smoke.py   # 21 comprobaciones HTTPS/WSS
 ```
 
 `tests/e2e_ui.py` usa Playwright con el Chrome instalado
