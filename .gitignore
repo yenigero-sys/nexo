@@ -1,0 +1,28 @@
+# Entornos virtuales de Python
+.venv/
+.venv*/
+
+# Temporales de pruebas y herramientas locales
+.tmp/
+.tmp*/
+.pytools/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Bases de datos locales (se crean solas al arrancar)
+data/*.db
+data/*.db-*
+data/*.sqlite3
+
+# Configuración local y editores
+.env
+.vscode/
+.idea/
+
+# Playwright
+test-results/
+playwright-report/

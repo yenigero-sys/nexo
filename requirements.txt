@@ -1,0 +1,6 @@
+# Dependencias de ejecución de Nexo (versiones con las que se verificó).
+fastapi==0.168.3
+uvicorn==0.58.0
+websockets==17.4
+# Base de datos IANA de zonas horarias: imprescindible en Windows para zoneinfo.
+tzdata==2026.6
